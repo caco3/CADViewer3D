@@ -55,15 +55,20 @@ page.on('console', (m) => {
 	if (m.type() === 'error' && (/fcstd|wasm|script-src|unsafe-eval/i.test(text) || /cadviewer3d/.test(m.location()?.url || ''))) errors.push(text)
 })
 
+// Firefox aborts a navigation that Nextcloud redirects while it loads (NS_BINDING_ABORTED); the next step waits for the page anyway.
+const go = (page, url) => page.goto(url, { waitUntil: 'domcontentloaded' }).catch((e) => {
+	if (!/NS_BINDING_ABORTED|ERR_ABORTED/.test(String(e.message))) throw e
+})
+
 // The test VM's login form cannot be driven headless: log in with basic auth once, then use the session cookie.
 async function open(path, selector, page) {
 	for (let attempt = 1; ; attempt++) {
-		await page.goto(NC + path, { waitUntil: 'domcontentloaded' })
+		await go(page, NC + path)
 		// waited for, not looked up once: Nextcloud may still redirect while the page loads
 		if (await page.waitForSelector(selector, { timeout: 10_000 }).catch(() => null)) return
 		if (attempt === 4) throw new Error('login failed')
 		await page.setExtraHTTPHeaders({ Authorization: 'Basic ' + Buffer.from(`${USER}:${PASS}`).toString('base64') })
-		await page.goto(NC + path, { waitUntil: 'domcontentloaded' })
+		await go(page, NC + path)
 		await page.setExtraHTTPHeaders({})
 		await sleep(1000)
 	}
@@ -209,7 +214,7 @@ if (FILE === 'demo.FCStd') {
 	const guest = await (await browser.createBrowserContext()).newPage()
 	const requests = []
 	guest.on('request', (r) => requests.push(new URL(r.url()).pathname))
-	await guest.goto(`${NC}/index.php/s/${token}`, { waitUntil: 'domcontentloaded' })
+	await go(guest, `${NC}/index.php/s/${token}`)
 	const row = '[data-cy-files-list-row-name="linked.FCStd"]'
 	await guest.waitForSelector(row, { timeout: 60_000 })
 	await guest.click(`${row} [data-cy-files-list-row-name-link], ${row} .files-list__row-name-link`)
@@ -230,7 +235,7 @@ if (FILE === 'demo.FCStd') {
 	})
 	const token = (await share.json()).ocs?.data?.token
 	const guest = await (await browser.createBrowserContext()).newPage()
-	await guest.goto(`${NC}/index.php/s/${token}`, { waitUntil: 'domcontentloaded' })
+	await go(guest, `${NC}/index.php/s/${token}`)
 	// The viewer opens by itself; if the page shows the file list instead, click the file
 	const row = `[data-cy-files-list-row-name="${FILE}"]`
 	await guest.waitForSelector(`.fcstd-ui canvas, ${row}`, { timeout: 60_000 }).catch(() => {})
