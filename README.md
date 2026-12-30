@@ -64,8 +64,7 @@ From the command line: `php occ config:app:set cadviewer3d types_stl --value=0` 
 ## To do
 
 Release
-- [ ] App Store: wait for the [certificate](https://github.com/nextcloud/app-certificate-requests/pull/1647), register the app, add the repository secrets, run the *App Store* workflow ([steps](docs/APPSTORE.md)).
-- [ ] After listing: App Store link and `occ app:install` under *Install*.
+- [x] Listed on the [App Store](https://apps.nextcloud.com/apps/cadviewer3d) (0.7.1). Later releases: tag, then run the *App Store* workflow ([steps](docs/APPSTORE.md)).
 
 Security
 - [ ] Development packages: `npm audit` still reports 16 low and moderate issues that need a breaking update of the build tools.
@@ -75,7 +74,11 @@ Performance
 
 ## Install
 
-Nextcloud 33–35 (the Viewer app, shipped with Nextcloud, must be enabled). Download `cadviewer3d-<version>.tar.gz` from the releases,
+Nextcloud 33–35 (the Viewer app, shipped with Nextcloud, must be enabled).
+
+From the [App Store](https://apps.nextcloud.com/apps/cadviewer3d): open *Apps* in Nextcloud, search for *CAD Viewer 3D* and enable it, or `php occ app:install cadviewer3d`.
+
+By hand: download `cadviewer3d-<version>.tar.gz` from the [releases](https://github.com/caco3/CADViewer3D/releases),
 unpack it into `apps/` (or `custom_apps/`) and enable *CAD Viewer 3D* under *Apps*, or `php occ app:enable cadviewer3d`.
 Removing the app (not only disabling it) takes the file type out of `config/mimetypemapping.json` again.
 After an update of the files, run `php occ upgrade` (the browser shows "Update required").
