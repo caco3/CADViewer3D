@@ -67,7 +67,7 @@ Release
 - [x] Listed on the [App Store](https://apps.nextcloud.com/apps/cadviewer3d) (0.7.1). Later releases: tag, then run the *App Store* workflow ([steps](docs/APPSTORE.md)).
 
 Security
-- [ ] Development packages: `npm audit` still reports 16 low and moderate issues that need a breaking update of the build tools.
+- [ ] Development packages: `npm audit` reports 16 low and moderate issues, none in what the app ships (`npm audit --omit=dev`: 0). They all come from `@nextcloud/vite-config` (latest version) through `vite-plugin-dts` and `semver`, and there is no fixed version yet; look again when Nextcloud releases a newer `@nextcloud/vite-config`.
 
 Performance
 - [ ] Faster first load of large files (12 MB take about 23 s): in [fcstd-js](https://github.com/caco3/fcstd-js#to-do).
